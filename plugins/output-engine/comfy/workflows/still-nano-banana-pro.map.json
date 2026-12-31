@@ -1,0 +1,30 @@
+{
+  "image": [
+    "1",
+    "image"
+  ],
+  "ref_a": [
+    "2",
+    "image"
+  ],
+  "ref_b": [
+    "3",
+    "image"
+  ],
+  "prompt": [
+    "8",
+    "prompt"
+  ],
+  "aspect": [
+    "8",
+    "aspect_ratio"
+  ],
+  "resolution": [
+    "8",
+    "resolution"
+  ],
+  "seed": [
+    "8",
+    "seed"
+  ]
+}

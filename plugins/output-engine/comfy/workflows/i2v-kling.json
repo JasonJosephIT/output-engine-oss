@@ -1,0 +1,47 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "first frame (storyboard frame)"
+    },
+    "inputs": {
+      "image": "first_frame.png"
+    }
+  },
+  "2": {
+    "class_type": "KlingVideoNode",
+    "_meta": {
+      "title": "Kling 3.0 image-to-video"
+    },
+    "inputs": {
+      "multi_shot": "disabled",
+      "multi_shot.prompt": "PROMPT",
+      "multi_shot.negative_prompt": "",
+      "multi_shot.duration": 5,
+      "model": "kling-v3",
+      "model.resolution": "720p",
+      "model.aspect_ratio": "16:9",
+      "generate_audio": false,
+      "seed": 7,
+      "start_frame": [
+        "1",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "output"
+    },
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ],
+      "filename_prefix": "oe/i2v-kling",
+      "format": "mp4",
+      "format.codec": "h264"
+    }
+  }
+}

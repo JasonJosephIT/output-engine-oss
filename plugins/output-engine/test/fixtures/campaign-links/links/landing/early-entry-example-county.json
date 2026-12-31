@@ -1,0 +1,7 @@
+{
+  "root": { "props": { "title": "Early entry in Example County", "noindex": true, "expires": "2026-11-01T19:00:00-04:00", "after": "/go/prepare-your-visit" } },
+  "content": [
+    { "type": "Hero", "props": { "h1": "Early entry in Example County: Oct 19 to Nov 1", "sub": "7 a.m. to 7 p.m. at designated sites." } },
+    { "type": "Sources", "props": { "links": ["https://example.com/opening-hours/"] } }
+  ]
+}

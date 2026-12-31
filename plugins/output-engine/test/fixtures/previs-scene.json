@@ -1,0 +1,32 @@
+{
+  "id": "pouch-kitchen",
+  "resolution": [1024, 576],
+  "lighting": { "key": { "azimuth": 50, "elevation": 40, "strength": 2 } },
+  "elements": [
+    { "name": "back_wall", "kind": "set", "shape": "box", "size": [9, 0.15, 2.8], "at": [0, 1.6, 0] },
+    { "name": "counter", "kind": "set", "shape": "box", "size": [1.8, 0.6, 0.92], "at": [0, 0, 0] },
+    { "name": "shelf", "kind": "set", "shape": "box", "size": [1.2, 0.3, 0.04], "at": [0.8, 1.38, 1.5] },
+    { "name": "pouch", "kind": "product", "shape": "box", "size": [0.14, 0.06, 0.22], "at": [0.15, -0.05, 0.92] },
+    { "name": "mug", "kind": "product", "shape": "cylinder", "size": [0.09, 0.09, 0.11], "at": [-0.35, 0.05, 0.92] },
+    { "name": "Isa", "kind": "person", "body": { "height_m": 1.68 }, "at": [-0.45, 0.65, 0], "facing": 0 }
+  ],
+  "shots": [
+    {
+      "id": "S01", "prompt_id": "P01", "framing": "wide establishing",
+      "action": "Isa stands behind the counter; the pouch sits front right, the mug front left.",
+      "camera": { "at": [0.6, -4.2, 1.55], "look_at": [0, 0.3, 1.1], "lens": 32 }
+    },
+    {
+      "id": "S02", "prompt_id": "P02", "framing": "medium, three-quarter from camera left",
+      "action": "Isa steps right and turns toward the pouch, reaching for it.",
+      "camera": { "at": [-1.5, -2.2, 1.45], "look_at": "Isa", "lens": 50 },
+      "moves": { "Isa": { "at": [-0.05, 0.5, 0], "facing": -20 } }
+    },
+    {
+      "id": "S03", "prompt_id": "P03", "framing": "product close-up, low hero angle",
+      "action": "The pouch holds centre frame; Isa is a soft shape behind it.",
+      "camera": { "at": [0.3, -1.1, 1.0], "look_at": "pouch", "lens": 50 },
+      "moves": { "Isa": { "at": [-0.05, 0.5, 0], "facing": -20 } }
+    }
+  ]
+}

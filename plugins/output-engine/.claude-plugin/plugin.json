@@ -1,0 +1,8 @@
+{
+  "name": "output-engine",
+  "version": "0.16.1",
+  "description": "Advertisement production pipeline over a project folder: reverse engineer competitors' marketing from public evidence (REM), set up a campaign, register the brand's files with their rights, plan multi-channel ads and their links and landing pages with a deterministic check, run the 15 gated stages with human approval, build character, asset and setting sheets, render lit Blender previs with posed MPFB people for approval, generate media through local NodeTool and Open Design, cut standalone hooks from footage, build screen-reveal demo videos (hook, device plate, on-screen brand film, ffmpeg master), and stress-test ideas with TypeSafe Jev and MiroFish.",
+  "author": {
+    "name": "Jason Joseph"
+  }
+}

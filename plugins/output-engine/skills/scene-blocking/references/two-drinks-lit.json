@@ -1,0 +1,47 @@
+{
+  "id": "two-drinks-lit",
+  "resolution": [1024, 576],
+  "floor_color": [0.55, 0.5, 0.45],
+  "sources": [],
+  "render": { "engine": "cycles", "samples": 64, "denoise": true },
+  "lighting": {
+    "key": { "azimuth": 285, "elevation": 22, "strength": 12, "kelvin": 5200, "softness": 1 },
+    "window": { "in": "side_wall", "at": [-2.5, -0.41, 2.1], "size": [0.5, 0.9, 1.3] },
+    "fill": { "hdri": "interior", "strength": 0.5 },
+    "exposure": 0.3,
+    "view_transform": "AgX"
+  },
+  "elements": [
+    { "name": "back_wall", "kind": "set", "shape": "box", "size": [9, 0.15, 2.8], "at": [0, 1.6, 0], "color": [0.56, 0.64, 0.52] },
+    { "name": "side_wall", "kind": "set", "shape": "box", "size": [0.15, 4.6, 2.8], "at": [-2.5, -0.7, 0], "color": [0.56, 0.64, 0.52] },
+    { "name": "ceiling", "kind": "set", "shape": "box", "size": [7.5, 4.6, 0.1], "at": [1.2, -0.7, 2.8], "color": [0.9, 0.9, 0.88] },
+    { "name": "counter", "kind": "set", "shape": "box", "size": [1.6, 0.6, 0.92], "at": [0, 0, 0], "color": [0.93, 0.92, 0.9] },
+    { "name": "shelf", "kind": "set", "shape": "box", "size": [1.2, 0.3, 0.04], "at": [0.8, 1.38, 1.5], "color": [0.6, 0.42, 0.26] },
+    { "name": "drink_her_right", "kind": "product", "shape": "cylinder", "size": [0.09, 0.09, 0.17], "at": [-0.3, 0.1, 0.92],
+      "material": "glass", "liquid": { "level": 0.8, "color": [0.98, 0.84, 0.25] } },
+    { "name": "drink_her_left", "kind": "product", "shape": "cylinder", "size": [0.09, 0.09, 0.17], "at": [0.3, 0.1, 0.92],
+      "material": "glass", "liquid": { "level": 0.8, "color": [0.98, 0.84, 0.25] } },
+    { "name": "woman", "kind": "person", "rig": "mpfb", "at": [0, 0.45, 0], "facing": 0,
+      "body": { "gender": 0, "age": 30, "height_m": 1.68 },
+      "outfit": { "top": [0.12, 0.28, 0.62], "bottom": [0.9, 0.88, 0.84], "shoes": [0.14, 0.13, 0.12] },
+      "colors": { "skin": [0.78, 0.6, 0.48], "hair": [0.08, 0.06, 0.05] },
+      "pose": { "look_at": "drink_her_right", "hands": { "right": { "grip": "drink_her_right" }, "left": "relaxed" } } }
+  ],
+  "shots": [
+    {
+      "id": "S01", "framing": "wide establishing, 32mm",
+      "action": "The woman stands behind the counter, her right hand round the drink at her right, looking down at it; the other drink stands at her left.",
+      "camera": { "at": [0, -4.2, 1.5], "look_at": [0, 0.3, 1.1], "lens": 32 }
+    },
+    {
+      "id": "S02", "framing": "medium, 50mm: the woman and both drinks fill the frame",
+      "action": "Same moment, closer: the woman, her hand on the drink, and both drinks fill the frame.",
+      "camera": { "at": [0, -1.9, 1.3], "look_at": [0, 0.3, 1.28], "lens": 50 }
+    },
+    {
+      "id": "S03", "framing": "close-up, 70mm, on the drink to her right (camera left)",
+      "action": "The drink at her right holds the frame, her fingers round it; she is a soft shape behind.",
+      "camera": { "at": [-0.51, -1.03, 1.08], "look_at": "drink_her_right", "lens": 70 }
+    }
+  ]
+}

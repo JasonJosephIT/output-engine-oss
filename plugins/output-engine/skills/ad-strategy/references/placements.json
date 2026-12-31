@@ -1,0 +1,10 @@
+{
+  "paid-reel": { "use": "paid", "media": true, "ratios": ["9:16"], "min_width": 540, "max_seconds": 60 },
+  "paid-feed": { "use": "paid", "media": true, "ratios": ["4:5", "1:1"], "min_width": 1080 },
+  "paid-search": { "use": "paid", "media": false,
+    "headlines": { "min": 3, "max": 15, "chars": 30 }, "descriptions": { "min": 2, "max": 4, "chars": 90 } },
+  "social-reel": { "use": "organic", "media": true, "ratios": ["9:16"], "min_width": 540, "max_seconds": 90 },
+  "social-feed": { "use": "organic", "media": true, "ratios": ["4:5", "1:1"], "min_width": 1080 },
+  "social-story": { "use": "organic", "media": true, "ratios": ["9:16"], "min_width": 540 },
+  "landing-hero": { "use": "landing", "media": true, "ratios": ["16:9", "3:2", "4:3"], "min_width": 1200 }
+}

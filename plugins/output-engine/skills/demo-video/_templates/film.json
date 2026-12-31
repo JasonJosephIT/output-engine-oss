@@ -1,0 +1,16 @@
+{
+  "html": "screen-film.html",
+  "video": "screen-film.mp4",
+  "width": 1280,
+  "height": 800,
+  "fps": 30,
+  "duration_s": 20.8,
+  "offset_s": 3.2,
+  "beats": [
+    { "id": "logo", "start": 3.2, "end": 6.2 },
+    { "id": "idea", "start": 6.2, "end": 9.2 },
+    { "id": "system", "start": 9.2, "end": 12.2 },
+    { "id": "end", "start": 12.2, "end": 24.0 }
+  ],
+  "assets": ["TODO brand kit / photo / UI source paths"]
+}

@@ -1,0 +1,12 @@
+{
+  "campaign": "demo26-c1-visit-prep",
+  "base": "https://events.example.com",
+  "suffix": "utm_source=google&utm_medium=cpc&utm_campaign=demo26-c1-visit-prep",
+  "links": [
+    { "id": "ag1-final", "use": "asset group C1 final URL", "path": "/go/prepare-your-visit", "utm_content": "ag1" },
+    { "id": "sl-exhibits", "use": "sitelink: Exhibits", "path": "/exhibits", "utm_content": "sl-exhibits" },
+    { "id": "flyer-county", "use": "printed flyer, Example County", "path": "/go/early-entry-example-county",
+      "utm": { "source": "flyer", "medium": "print", "content": "example-county" }, "short": "exc",
+      "expires": "2026-11-01T19:00:00-04:00", "after": "/go/prepare-your-visit" }
+  ]
+}

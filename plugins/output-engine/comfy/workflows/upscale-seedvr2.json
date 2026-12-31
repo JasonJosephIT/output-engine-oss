@@ -1,0 +1,172 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "image to upscale"
+    },
+    "inputs": {
+      "image": "input.png"
+    }
+  },
+  "2": {
+    "class_type": "ImageScaleBy",
+    "_meta": {
+      "title": "resize to target (2x)"
+    },
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "scale_by": 2.0
+    }
+  },
+  "3": {
+    "class_type": "SeedVR2Preprocess",
+    "_meta": {
+      "title": "pad"
+    },
+    "inputs": {
+      "resized_images": [
+        "2",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "SeedVR2 VAE"
+    },
+    "inputs": {
+      "vae_name": "seedvr2_ema_vae_fp16.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "SeedVR2 7B int8"
+    },
+    "inputs": {
+      "unet_name": "seedvr2_7b_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "6": {
+    "class_type": "VAEEncodeTiled",
+    "_meta": {
+      "title": "encode"
+    },
+    "inputs": {
+      "pixels": [
+        "3",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 128,
+      "temporal_size": 4096,
+      "temporal_overlap": 8
+    }
+  },
+  "7": {
+    "class_type": "SeedVR2Conditioning",
+    "_meta": {
+      "title": "conditioning"
+    },
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "vae_conditioning": [
+        "6",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "one-step restore"
+    },
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "positive": [
+        "7",
+        0
+      ],
+      "negative": [
+        "7",
+        1
+      ],
+      "latent_image": [
+        "6",
+        0
+      ],
+      "seed": 7,
+      "steps": 1,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1
+    }
+  },
+  "9": {
+    "class_type": "VAEDecodeTiled",
+    "_meta": {
+      "title": "decode"
+    },
+    "inputs": {
+      "samples": [
+        "8",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 128,
+      "temporal_size": 4096,
+      "temporal_overlap": 8
+    }
+  },
+  "10": {
+    "class_type": "SeedVR2PostProcessing",
+    "_meta": {
+      "title": "unpad + colour match"
+    },
+    "inputs": {
+      "images": [
+        "9",
+        0
+      ],
+      "original_resized_images": [
+        "2",
+        0
+      ],
+      "color_correction_method": "lab"
+    }
+  },
+  "11": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "output"
+    },
+    "inputs": {
+      "images": [
+        "10",
+        0
+      ],
+      "filename_prefix": "oe/upscale"
+    }
+  }
+}

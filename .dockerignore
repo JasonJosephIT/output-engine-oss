@@ -1,0 +1,8 @@
+# room/Dockerfile builds from the repo root and copies only its own files; the rest stays out of the context
+.git
+**/node_modules
+data
+app
+docs
+test
+spikes

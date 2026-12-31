@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>quad proof (starter)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; }
+  #wrap { position: relative; line-height: 0; }
+  #plate { display: block; }
+  #ov { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div id="wrap"><img id="plate" alt=""><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<script>
+// ---- fill these two lines (paths relative to the output folder passed as --root) ----
+const PLATE = "plate.png";
+const QUAD = [[300, 520], [760, 520], [760, 800], [300, 800]];   // TL, TR, BR, BL in plate pixels
+// -----------------------------------------------------------------------------------
+window.__ready = (async () => {
+  const img = document.getElementById("plate"), ov = document.getElementById("ov"), wrap = document.getElementById("wrap");
+  await new Promise((resolve, reject) => {
+    img.addEventListener("load", resolve, { once: true });
+    img.addEventListener("error", () => reject(new Error("plate did not load: " + PLATE)), { once: true });
+    img.src = PLATE;
+  });
+  const w = img.naturalWidth, h = img.naturalHeight;
+  wrap.style.width = w + "px"; wrap.style.height = h + "px";
+  ov.setAttribute("width", w); ov.setAttribute("height", h); ov.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const ns = "http://www.w3.org/2000/svg";
+  const poly = document.createElementNS(ns, "polygon");
+  poly.setAttribute("points", QUAD.map((p) => p.join(",")).join(" "));
+  poly.setAttribute("fill", "rgba(255,0,0,0.22)");
+  poly.setAttribute("stroke", "#ff2020");
+  poly.setAttribute("stroke-width", String(Math.max(2, Math.round(w / 360))));
+  ov.appendChild(poly);
+  return true;
+})();
+</script>
+</body>
+</html>

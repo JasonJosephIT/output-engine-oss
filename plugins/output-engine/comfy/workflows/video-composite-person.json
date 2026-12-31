@@ -1,0 +1,236 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "subject video (person to lift out)"
+    },
+    "inputs": {
+      "file": "subject.mp4"
+    }
+  },
+  "2": {
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "plate video (where they go)"
+    },
+    "inputs": {
+      "file": "plate.mp4"
+    }
+  },
+  "3": {
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "subject frames"
+    },
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "plate frames, audio, fps"
+    },
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "plate: frames used"
+    },
+    "inputs": {
+      "image": [
+        "4",
+        0
+      ],
+      "batch_index": 0,
+      "length": 81
+    }
+  },
+  "6": {
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "plate size"
+    },
+    "inputs": {
+      "image": [
+        "5",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "subject: frames used"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "batch_index": 0,
+      "length": 81
+    }
+  },
+  "8": {
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "subject to plate size"
+    },
+    "inputs": {
+      "image": [
+        "7",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "width": [
+        "6",
+        0
+      ],
+      "height": [
+        "6",
+        1
+      ],
+      "crop": "center"
+    }
+  },
+  "9": {
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "SAM3.1"
+    },
+    "inputs": {
+      "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+    }
+  },
+  "10": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "what to lift out (SAM3 text)"
+    },
+    "inputs": {
+      "clip": [
+        "9",
+        1
+      ],
+      "text": "person"
+    }
+  },
+  "11": {
+    "class_type": "SAM3_VideoTrack",
+    "_meta": {
+      "title": "track subject"
+    },
+    "inputs": {
+      "images": [
+        "8",
+        0
+      ],
+      "model": [
+        "9",
+        0
+      ],
+      "conditioning": [
+        "10",
+        0
+      ],
+      "detection_threshold": 0.5,
+      "max_objects": 1,
+      "detect_interval": 1
+    }
+  },
+  "12": {
+    "class_type": "SAM3_TrackToMask",
+    "_meta": {
+      "title": "matte"
+    },
+    "inputs": {
+      "track_data": [
+        "11",
+        0
+      ],
+      "object_indices": ""
+    }
+  },
+  "13": {
+    "class_type": "GrowMask",
+    "_meta": {
+      "title": "choke edge 2px"
+    },
+    "inputs": {
+      "mask": [
+        "12",
+        0
+      ],
+      "expand": -2,
+      "tapered_corners": true
+    }
+  },
+  "14": {
+    "class_type": "ImageCompositeMasked",
+    "_meta": {
+      "title": "composite"
+    },
+    "inputs": {
+      "destination": [
+        "5",
+        0
+      ],
+      "source": [
+        "8",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "mask": [
+        "13",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "frames to video"
+    },
+    "inputs": {
+      "images": [
+        "14",
+        0
+      ],
+      "fps": [
+        "4",
+        2
+      ],
+      "audio": [
+        "4",
+        1
+      ]
+    }
+  },
+  "16": {
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "output"
+    },
+    "inputs": {
+      "video": [
+        "15",
+        0
+      ],
+      "filename_prefix": "oe/composite",
+      "format": "mp4",
+      "format.codec": "h264"
+    }
+  }
+}

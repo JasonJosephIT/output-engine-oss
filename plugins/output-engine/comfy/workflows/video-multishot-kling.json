@@ -1,0 +1,146 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "image 1: start frame"
+    },
+    "inputs": {
+      "image": "start.png"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "image 2: reference A"
+    },
+    "inputs": {
+      "image": "ref_a.png"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "image 3: reference B"
+    },
+    "inputs": {
+      "image": "ref_b.png"
+    }
+  },
+  "4": {
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "start frame size"
+    },
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "ResizeAndPadImage",
+    "_meta": {
+      "title": "fit ref A to start size"
+    },
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "target_width": [
+        "4",
+        0
+      ],
+      "target_height": [
+        "4",
+        1
+      ],
+      "padding_color": "white",
+      "interpolation": "area"
+    }
+  },
+  "6": {
+    "class_type": "ResizeAndPadImage",
+    "_meta": {
+      "title": "fit ref B to start size"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "target_width": [
+        "4",
+        0
+      ],
+      "target_height": [
+        "4",
+        1
+      ],
+      "padding_color": "white",
+      "interpolation": "area"
+    }
+  },
+  "7": {
+    "class_type": "BatchImagesNode",
+    "_meta": {
+      "title": "references, start frame first"
+    },
+    "inputs": {
+      "images.image0": [
+        "1",
+        0
+      ],
+      "images.image1": [
+        "5",
+        0
+      ],
+      "images.image2": [
+        "6",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "KlingOmniProImageToVideoNode",
+    "_meta": {
+      "title": "Kling 3.0 Omni multi-shot"
+    },
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "",
+      "aspect_ratio": "16:9",
+      "duration": 15,
+      "reference_images": [
+        "7",
+        0
+      ],
+      "resolution": "720p",
+      "generate_audio": false,
+      "seed": 7,
+      "storyboards": "3 storyboards",
+      "storyboards.storyboard_1_prompt": "SHOT 1",
+      "storyboards.storyboard_1_duration": 5,
+      "storyboards.storyboard_2_prompt": "SHOT 2",
+      "storyboards.storyboard_2_duration": 5,
+      "storyboards.storyboard_3_prompt": "SHOT 3",
+      "storyboards.storyboard_3_duration": 5
+    }
+  },
+  "9": {
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "output"
+    },
+    "inputs": {
+      "video": [
+        "8",
+        0
+      ],
+      "filename_prefix": "oe/multishot",
+      "format": "mp4",
+      "format.codec": "h264"
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "16:9 source video"
+    },
+    "inputs": {
+      "file": "source.mp4"
+    }
+  },
+  "2": {
+    "class_type": "Video Slice",
+    "_meta": {
+      "title": "≤10 s window (Kling edit limit)"
+    },
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "start_time": 0.0,
+      "duration": 10.0,
+      "strict_duration": false
+    }
+  },
+  "3": {
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "frames, audio, fps"
+    },
+    "inputs": {
+      "video": [
+        "2",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "ResizeAndPadImage",
+    "_meta": {
+      "title": "pad onto target canvas (white)"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "target_width": 1080,
+      "target_height": 1920,
+      "padding_color": "white",
+      "interpolation": "area"
+    }
+  },
+  "5": {
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "padded video"
+    },
+    "inputs": {
+      "images": [
+        "4",
+        0
+      ],
+      "fps": [
+        "3",
+        2
+      ],
+      "audio": [
+        "3",
+        1
+      ]
+    }
+  },
+  "6": {
+    "class_type": "KlingOmniProEditVideoNode",
+    "_meta": {
+      "title": "outpaint the borders (Kling O3 edit)"
+    },
+    "inputs": {
+      "model_name": "kling-v3-omni",
+      "prompt": "Remove the white borders and outpaint them: continue the scene naturally so it fills the whole frame. Keep the original footage, people, product and motion unchanged.",
+      "video": [
+        "5",
+        0
+      ],
+      "keep_original_sound": true,
+      "resolution": "720p",
+      "seed": 7
+    }
+  },
+  "7": {
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "output"
+    },
+    "inputs": {
+      "video": [
+        "6",
+        0
+      ],
+      "filename_prefix": "oe/reframe",
+      "format": "mp4",
+      "format.codec": "h264"
+    }
+  }
+}

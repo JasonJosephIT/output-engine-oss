@@ -1,0 +1,31 @@
+[
+  { "name": "soft-box", "display": "Soft box",
+    "spec": { "world": { "color": [0.9, 0.9, 0.9], "strength": 0.3 },
+      "lights": [
+        { "position": [2.5, -3, 3], "energy": 150, "size": 3 },
+        { "position": [-3, -2, 1.5], "energy": 50, "size": 3 },
+        { "position": [0, 3, 3], "energy": 80, "size": 2 } ] } },
+  { "name": "high-key", "display": "High key",
+    "spec": { "world": { "color": [1, 1, 1], "strength": 1 },
+      "lights": [
+        { "position": [2, -3, 3], "energy": 100, "size": 4 },
+        { "position": [-2, -3, 3], "energy": 100, "size": 4 } ] } },
+  { "name": "low-key", "display": "Low key",
+    "spec": { "world": { "color": [0.05, 0.05, 0.06], "strength": 0.02 },
+      "lights": [
+        { "position": [3, -1.5, 2.5], "energy": 150, "size": 1 } ] } },
+  { "name": "rim-drama", "display": "Rim drama",
+    "spec": { "world": { "color": [0.1, 0.1, 0.12], "strength": 0.15 },
+      "lights": [
+        { "position": [-2.5, 2.5, 2], "energy": 250, "size": 1 },
+        { "position": [2.5, 2.5, 2], "energy": 250, "size": 1 },
+        { "position": [1, -3, 1.5], "energy": 30, "size": 2 } ] } },
+  { "name": "golden-hour", "display": "Golden hour",
+    "spec": { "world": { "color": [1, 0.8, 0.6], "strength": 0.5, "hdri": "sunset" },
+      "lights": [
+        { "position": [4, -1, 1], "energy": 200, "size": 1.5, "color": [1, 0.7, 0.4] } ] } },
+  { "name": "studio-hdri", "display": "Studio HDRI",
+    "spec": { "world": { "color": [1, 1, 1], "strength": 0.8, "hdri": "studio" },
+      "lights": [
+        { "position": [2, -3, 2.5], "energy": 60, "size": 2 } ] } }
+]

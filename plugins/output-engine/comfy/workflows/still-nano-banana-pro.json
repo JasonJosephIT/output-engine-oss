@@ -1,0 +1,137 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "image 1 (layout: previs frame, or the main reference)"
+    },
+    "inputs": {
+      "image": "image1.png"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "image 2 (look reference)"
+    },
+    "inputs": {
+      "image": "image2.png"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "image 3 (look reference)"
+    },
+    "inputs": {
+      "image": "image3.png"
+    }
+  },
+  "4": {
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "image 1 size"
+    },
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "ResizeAndPadImage",
+    "_meta": {
+      "title": "fit image 2 to image 1"
+    },
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "target_width": [
+        "4",
+        0
+      ],
+      "target_height": [
+        "4",
+        1
+      ],
+      "padding_color": "white",
+      "interpolation": "area"
+    }
+  },
+  "6": {
+    "class_type": "ResizeAndPadImage",
+    "_meta": {
+      "title": "fit image 3 to image 1"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "target_width": [
+        "4",
+        0
+      ],
+      "target_height": [
+        "4",
+        1
+      ],
+      "padding_color": "white",
+      "interpolation": "area"
+    }
+  },
+  "7": {
+    "class_type": "BatchImagesNode",
+    "_meta": {
+      "title": "images in order"
+    },
+    "inputs": {
+      "images.image0": [
+        "1",
+        0
+      ],
+      "images.image1": [
+        "5",
+        0
+      ],
+      "images.image2": [
+        "6",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "GeminiImage2Node",
+    "_meta": {
+      "title": "Nano Banana Pro"
+    },
+    "inputs": {
+      "prompt": "PROMPT",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 7,
+      "aspect_ratio": "16:9",
+      "resolution": "1K",
+      "response_modalities": "IMAGE",
+      "images": [
+        "7",
+        0
+      ],
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests."
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "output"
+    },
+    "inputs": {
+      "images": [
+        "8",
+        0
+      ],
+      "filename_prefix": "oe/still"
+    }
+  }
+}

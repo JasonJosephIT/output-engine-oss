@@ -1,0 +1,7 @@
+{
+  "root": { "props": { "title": "Prepare for your visit", "description": "Compare the exhibits on show.", "noindex": true, "conversion": "visit_lookup" } },
+  "content": [
+    { "type": "Hero", "props": { "h1": "Prepare for your visit", "sub": "Compare the exhibits on show. Every claim sourced." } },
+    { "type": "CTA", "props": { "label": "Look up your visit", "href": "/visit" } }
+  ]
+}

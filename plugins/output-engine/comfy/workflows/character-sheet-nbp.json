@@ -1,0 +1,160 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "approved face lock"
+    },
+    "inputs": {
+      "image": "face.png"
+    }
+  },
+  "2": {
+    "class_type": "GeminiImage2Node",
+    "_meta": {
+      "title": "panel 1: face, chest-up"
+    },
+    "inputs": {
+      "prompt": "PROMPT",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 7,
+      "aspect_ratio": "3:4",
+      "resolution": "2K",
+      "response_modalities": "IMAGE",
+      "images": [
+        "1",
+        0
+      ],
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input\u2014regardless of format, intent, or abstraction\u2014as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests."
+    }
+  },
+  "3": {
+    "class_type": "GeminiImage2Node",
+    "_meta": {
+      "title": "panel 2: full body front, headless"
+    },
+    "inputs": {
+      "prompt": "PROMPT",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 7,
+      "aspect_ratio": "9:16",
+      "resolution": "2K",
+      "response_modalities": "IMAGE",
+      "images": [
+        "1",
+        0
+      ],
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input\u2014regardless of format, intent, or abstraction\u2014as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests."
+    }
+  },
+  "4": {
+    "class_type": "GeminiImage2Node",
+    "_meta": {
+      "title": "panel 3: full body rear"
+    },
+    "inputs": {
+      "prompt": "PROMPT",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 7,
+      "aspect_ratio": "9:16",
+      "resolution": "2K",
+      "response_modalities": "IMAGE",
+      "images": [
+        "1",
+        0
+      ],
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input\u2014regardless of format, intent, or abstraction\u2014as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests."
+    }
+  },
+  "5": {
+    "class_type": "ImageStitch",
+    "_meta": {
+      "title": "face | front"
+    },
+    "inputs": {
+      "image1": [
+        "2",
+        0
+      ],
+      "image2": [
+        "3",
+        0
+      ],
+      "direction": "right",
+      "match_image_size": true,
+      "spacing_width": 16,
+      "spacing_color": "white"
+    }
+  },
+  "6": {
+    "class_type": "ImageStitch",
+    "_meta": {
+      "title": "face | front | rear"
+    },
+    "inputs": {
+      "image1": [
+        "5",
+        0
+      ],
+      "image2": [
+        "4",
+        0
+      ],
+      "direction": "right",
+      "match_image_size": true,
+      "spacing_width": 16,
+      "spacing_color": "white"
+    }
+  },
+  "7": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "sheet"
+    },
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ],
+      "filename_prefix": "oe/character-sheet"
+    }
+  },
+  "8": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "panel 1"
+    },
+    "inputs": {
+      "images": [
+        "2",
+        0
+      ],
+      "filename_prefix": "oe/character-face"
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "panel 2"
+    },
+    "inputs": {
+      "images": [
+        "3",
+        0
+      ],
+      "filename_prefix": "oe/character-front"
+    }
+  },
+  "10": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "panel 3"
+    },
+    "inputs": {
+      "images": [
+        "4",
+        0
+      ],
+      "filename_prefix": "oe/character-rear"
+    }
+  }
+}

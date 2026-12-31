@@ -1,0 +1,26 @@
+{
+  "image": [
+    "1",
+    "image"
+  ],
+  "aspect": [
+    "2",
+    "aspect_ratio"
+  ],
+  "width": [
+    "3",
+    "width"
+  ],
+  "height": [
+    "3",
+    "height"
+  ],
+  "seed": [
+    "2",
+    "seed"
+  ],
+  "prompt": [
+    "2",
+    "prompt"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "TODO-slug",
+  "org": "TODO-org",
+  "project": "TODO-project",
+  "made": "YYYY-MM-DD",
+  "format": { "aspect": "9:16", "width": 1080, "height": 1920, "fps": 30 },
+  "duration_s": 24,
+  "hook": {
+    "start": 0,
+    "end": 3.2,
+    "type": "talking-head",
+    "line": "TODO one approved hook line, 12 words at most",
+    "delivery": "TODO who says it, framing, caption position"
+  },
+  "screen_beats": [
+    {
+      "id": "logo",
+      "start": 3.2,
+      "end": 6.2,
+      "title": "Logo build",
+      "on_screen_text": ["Brand name"],
+      "motion": "TODO how the beat moves",
+      "assets": ["TODO path to the logo svg or source asset"]
+    },
+    {
+      "id": "idea",
+      "start": 6.2,
+      "end": 9.2,
+      "title": "Idea line",
+      "on_screen_text": ["TODO line one", "TODO line two"],
+      "motion": "TODO",
+      "assets": []
+    },
+    {
+      "id": "system",
+      "start": 9.2,
+      "end": 12.2,
+      "title": "Colour, type or pattern",
+      "on_screen_text": ["TODO"],
+      "motion": "TODO",
+      "assets": []
+    },
+    {
+      "id": "end",
+      "start": 12.2,
+      "end": 24.0,
+      "title": "End card",
+      "on_screen_text": ["TODO end line", "TODO url"],
+      "motion": "TODO",
+      "assets": []
+    }
+  ],
+  "plate": {
+    "device": "laptop",
+    "setting": "TODO room, surface, props, light; straight-on screen",
+    "screen_aspect": "16:10",
+    "source": "generated"
+  },
+  "audio": { "kind": "licensed-music", "title": "TODO", "source": "TODO", "licence": "TODO", "cost_usd": 0 },
+  "end_card": { "line": "TODO", "cta": "TODO", "url": "TODO" },
+  "paid_calls_estimate_usd": 0.4
+}

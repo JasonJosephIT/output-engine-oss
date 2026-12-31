@@ -1,0 +1,31 @@
+# Builds the GPU render pod image (render/Dockerfile), smoke-tests the supervisor on CPU, and pushes
+# ghcr.io/<repo owner>/oe-render:<git sha> and :latest. Manual dispatch only.
+name: render-image
+on: workflow_dispatch
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/oe-render" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker build --progress=plain -t "$IMG:$GITHUB_SHA" -t "$IMG:latest" render
+      - name: smoke test on CPU (build a cube scene, then render it as a pod would, without RUNPOD_POD_ID)
+        run: |
+          mkdir -p /tmp/w/r1
+          docker run --rm -v /tmp/w:/w "$IMG:$GITHUB_SHA" bash -c '
+            printf "v 0 0 0\nv .02 0 0\nv .02 .02 0\nv 0 .02 0\nv 0 0 .02\nv .02 0 .02\nv .02 .02 .02\nv 0 .02 .02\nf 1 4 3 2\nf 5 6 7 8\nf 1 2 6 5\nf 2 3 7 6\nf 3 4 8 7\nf 4 1 5 8\n" > /w/cube.obj &&
+            python3 -c "import json; p = next(p for p in json.load(open(\"/opt/oe/presets.json\")) if p[\"name\"] == \"studio-hdri\"); json.dump({\"blend\": \"scene.blend\", \"kind\": \"turntable\", \"model\": \"/w/cube.obj\", \"angle\": \"three-quarter\", \"resolution\": [64, 64], \"samples\": 4, \"frames\": [1, 2], \"fps\": 24, \"lights\": [p[\"spec\"]], \"timeout_s\": 300}, open(\"/w/r1/request.json\", \"w\"))" &&
+            blender -b --factory-startup --python-exit-code 1 --python /opt/oe/build_scene.py -- /w/r1 > /w/build.log 2>&1 &&
+            python3 /opt/oe/render.py --supervise /w/r1' || true
+          tail -20 /tmp/w/build.log /tmp/w/r1/blender.log || true
+          cat /tmp/w/r1/result.json
+          grep -q '"status": "ok"' /tmp/w/r1/result.json
+      - run: docker push "$IMG:$GITHUB_SHA" && docker push "$IMG:latest"

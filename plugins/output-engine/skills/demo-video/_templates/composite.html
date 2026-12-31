@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>demo-video composite (starter)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; background: #000; }
+  #scene { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; }
+  #plate { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  #screenBox { position: absolute; overflow: hidden; background: #000; }
+  #film { position: absolute; left: 0; top: 0; border: 0; display: block; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="scene"><img id="plate" alt=""><div id="screenBox"><iframe id="film" scrolling="no" tabindex="-1"></iframe></div></div></div>
+<script>
+// ---- fill this block for the run; everything below stays as is -------------------------------
+// Paths are relative to the folder passed as --root to frames.mjs (05_assembly: "assets/...").
+// Copy plate.png, screen-film.html and every file the film uses into 05_assembly/assets/.
+window.__CONFIG__ = {
+  plate: "assets/plate.png",
+  film: "assets/screen-film.html",
+  filmSize: { width: 1280, height: 800 },     // the film page's canvas size
+  width: 1080, height: 1920,                  // concept format
+  duration: 20.8,                             // plate segment = concept.duration_s - concept.hook.end
+  plateSize: { width: 1080, height: 1920 },   // plate pixel size
+  quad: [[300, 520], [760, 520], [760, 800], [300, 800]],   // TL, TR, BR, BL in plate pixels
+  camera: { start_scale: 1.0, end_scale: 1.03, start_offset: [0, 0], end_offset: [0, 0] }
+};
+// ----------------------------------------------------------------------------------------------
+(function () {
+  const C = window.__CONFIG__;
+  const stage = document.getElementById("stage"), scene = document.getElementById("scene");
+  const plate = document.getElementById("plate"), box = document.getElementById("screenBox"), film = document.getElementById("film");
+
+  function solve(A, b) {                       // Gaussian elimination with partial pivoting
+    const n = b.length;
+    for (let c = 0; c < n; c++) {
+      let p = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+      if (Math.abs(A[c][c]) < 1e-12) throw new Error("quad is degenerate (homography has no solution)");
+      for (let r = c + 1; r < n; r++) {
+        const f = A[r][c] / A[c][c];
+        for (let k = c; k < n; k++) A[r][k] -= f * A[c][k];
+        b[r] -= f * b[c];
+      }
+    }
+    const x = new Array(n).fill(0);
+    for (let r = n - 1; r >= 0; r--) {
+      let s = b[r];
+      for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k];
+      x[r] = s / A[r][r];
+    }
+    return x;
+  }
+
+  // CSS matrix3d mapping the film rectangle (0,0)-(fw,fh) onto quad (TL,TR,BR,BL in box pixels)
+  function homography(fw, fh, q) {
+    const src = [[0, 0], [fw, 0], [fw, fh], [0, fh]], A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const [u, v] = src[i], [x, y] = q[i];
+      A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.push(x);
+      A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); b.push(y);
+    }
+    const [h00, h01, h02, h10, h11, h12, h20, h21] = solve(A, b);
+    return `matrix3d(${h00},${h10},0,${h20}, ${h01},${h11},0,${h21}, 0,0,1,0, ${h02},${h12},0,1)`;
+  }
+
+  function cameraAt(t) {
+    const k = C.duration > 0 ? Math.max(0, Math.min(1, t / C.duration)) : 0;
+    const s = C.camera.start_scale + (C.camera.end_scale - C.camera.start_scale) * k;
+    const ox = C.camera.start_offset[0] + (C.camera.end_offset[0] - C.camera.start_offset[0]) * k;
+    const oy = C.camera.start_offset[1] + (C.camera.end_offset[1] - C.camera.start_offset[1]) * k;
+    scene.style.transform = `translate(${ox}px, ${oy}px) scale(${s})`;
+  }
+
+  stage.style.width = C.width + "px"; stage.style.height = C.height + "px";
+  scene.style.width = C.plateSize.width + "px"; scene.style.height = C.plateSize.height + "px";
+  plate.style.background = "#0b0b0b";
+  plate.src = C.plate;
+  film.style.width = C.filmSize.width + "px"; film.style.height = C.filmSize.height + "px";
+
+  const xs = C.quad.map((p) => p[0]), ys = C.quad.map((p) => p[1]);
+  const x0 = Math.floor(Math.min(...xs)), y0 = Math.floor(Math.min(...ys));
+  const x1 = Math.ceil(Math.max(...xs)), y1 = Math.ceil(Math.max(...ys));
+  box.style.left = x0 + "px"; box.style.top = y0 + "px";
+  box.style.width = (x1 - x0) + "px"; box.style.height = (y1 - y0) + "px";
+  film.style.transform = homography(C.filmSize.width, C.filmSize.height,
+    C.quad.map(([x, y]) => [x - x0, y - y0]));
+  cameraAt(0);
+
+  let filmWin = null;
+  window.renderAt = async function (t) {
+    cameraAt(t);
+    if (filmWin && typeof filmWin.renderAt === "function") {
+      await filmWin.renderAt(Math.max(0, Math.min(C.duration, t)));
+    }
+  };
+  window.__ready = (async () => {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await new Promise((resolve, reject) => {
+      if (plate.complete && plate.naturalWidth) return resolve();
+      plate.addEventListener("load", () => resolve(), { once: true });
+      plate.addEventListener("error", () => reject(new Error("plate did not load: " + C.plate)), { once: true });
+    });
+    if (plate.decode) await plate.decode().catch(() => {});
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("film iframe did not load in 60 s: " + C.film)), 60000);
+      film.addEventListener("load", () => { clearTimeout(timer); resolve(); }, { once: true });
+      film.addEventListener("error", () => { clearTimeout(timer); reject(new Error("film iframe failed: " + C.film)); }, { once: true });
+      film.src = C.film;
+    });
+    filmWin = film.contentWindow;
+    if (filmWin && filmWin.__ready && typeof filmWin.__ready.then === "function") await filmWin.__ready;
+    else if (!filmWin || typeof filmWin.renderAt !== "function") throw new Error("film page must expose window.renderAt(t) and window.__ready");
+    return true;
+  })();
+})();
+</script>
+</body>
+</html>

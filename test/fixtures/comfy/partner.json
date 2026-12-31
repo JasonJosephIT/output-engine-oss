@@ -1,0 +1,4 @@
+{
+  "1": { "class_type": "GeminiImage2Node", "inputs": { "prompt": "PROMPT", "seed": 1 } },
+  "2": { "class_type": "SaveImage", "inputs": { "filename_prefix": "oe", "images": ["1", 0] } }
+}

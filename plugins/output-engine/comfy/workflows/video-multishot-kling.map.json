@@ -1,0 +1,54 @@
+{
+  "image": [
+    "1",
+    "image"
+  ],
+  "ref_a": [
+    "2",
+    "image"
+  ],
+  "ref_b": [
+    "3",
+    "image"
+  ],
+  "aspect": [
+    "8",
+    "aspect_ratio"
+  ],
+  "resolution": [
+    "8",
+    "resolution"
+  ],
+  "duration": [
+    "8",
+    "duration"
+  ],
+  "seed": [
+    "8",
+    "seed"
+  ],
+  "shot1": [
+    "8",
+    "storyboards.storyboard_1_prompt"
+  ],
+  "shot2": [
+    "8",
+    "storyboards.storyboard_2_prompt"
+  ],
+  "shot3": [
+    "8",
+    "storyboards.storyboard_3_prompt"
+  ],
+  "shot1_seconds": [
+    "8",
+    "storyboards.storyboard_1_duration"
+  ],
+  "shot2_seconds": [
+    "8",
+    "storyboards.storyboard_2_duration"
+  ],
+  "shot3_seconds": [
+    "8",
+    "storyboards.storyboard_3_duration"
+  ]
+}

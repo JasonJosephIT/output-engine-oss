@@ -1,0 +1,22 @@
+{
+  "video": [
+    "1",
+    "file"
+  ],
+  "image": [
+    "2",
+    "image"
+  ],
+  "prompt": [
+    "20",
+    "text"
+  ],
+  "target": [
+    "7",
+    "text"
+  ],
+  "seed": [
+    "25",
+    "noise_seed"
+  ]
+}

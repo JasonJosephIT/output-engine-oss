@@ -1,0 +1,43 @@
+# Builds the cloud job room image (room/Dockerfile, from the repo root), checks that each tool in it
+# starts, and pushes ghcr.io/<repo owner>/oe-room:<git sha> and :latest. Manual dispatch only.
+name: room-image
+on: workflow_dispatch
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/oe-room" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker build --progress=plain -f room/Dockerfile -t "$IMG:$GITHUB_SHA" -t "$IMG:latest" .
+      - name: smoke test (every tool starts; MPFB is in its profile; gpu.js loads)
+        run: |
+          docker run --rm --entrypoint bash "$IMG:$GITHUB_SHA" -euc '
+            node --version && claude --version && /usr/local/lib/cloudroom/cloudroom --version
+            blender -b --factory-startup --version | head -1 && ffmpeg -version | head -1
+            node /opt/oe/plugins/output-engine/skills/scene-blocking/scripts/previs.mjs status \
+              --profile /opt/blender-mpfb --blender /opt/blender/blender | grep -q "\"ready\": *true"
+            cd /opt/oe && node -e "import(\"./gpu.js\").then(() => console.log(\"gpu.js ok\"))"
+            grep -q "\"cgroup_root\":null" /etc/cloudroom/storage.json'
+      # the room's own boot (entrypoint.sh, with a separate mount at /workspace as on Runpod) must bring Core up
+      # on 0.0.0.0:9840: it answers a known token with 200 and no token with 401
+      - name: boot test (Core answers on 9840)
+        run: |
+          docker run -d --name room -p 9840:9840 --tmpfs /workspace -e CLOUDROOM_TOKEN=boot-test-token-0123456789abcdef0123456789 \
+            -e OE_JOB=boot -e RUNPOD_POD_ID=boot "$IMG:$GITHUB_SHA"
+          for i in $(seq 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H 'authorization: Bearer boot-test-token-0123456789abcdef0123456789' \
+              http://127.0.0.1:9840/v1/capabilities || true)
+            [ "$code" = 200 ] && break; sleep 2
+          done
+          docker logs room 2>&1 | tail -20; docker exec room tail -20 /var/log/cloudroom/core.log || true
+          [ "$code" = 200 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9840/v1/capabilities)" = 401 ]
+          docker rm -f room
+      - run: docker push "$IMG:$GITHUB_SHA" && docker push "$IMG:latest"

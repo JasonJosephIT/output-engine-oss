@@ -1,0 +1,46 @@
+{
+  "face": [
+    "1",
+    "image"
+  ],
+  "prompt_face": [
+    "2",
+    "prompt"
+  ],
+  "prompt_front": [
+    "3",
+    "prompt"
+  ],
+  "prompt_rear": [
+    "4",
+    "prompt"
+  ],
+  "seed": [
+    [
+      "2",
+      "seed"
+    ],
+    [
+      "3",
+      "seed"
+    ],
+    [
+      "4",
+      "seed"
+    ]
+  ],
+  "resolution": [
+    [
+      "2",
+      "resolution"
+    ],
+    [
+      "3",
+      "resolution"
+    ],
+    [
+      "4",
+      "resolution"
+    ]
+  ]
+}

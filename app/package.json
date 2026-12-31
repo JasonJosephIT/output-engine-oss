@@ -1,0 +1,16 @@
+{
+  "name": "output-engine-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "start": "electron .",
+    "test": "node --no-warnings=ExperimentalWarning --test 'test/*.test.mjs'"
+  },
+  "devDependencies": {
+    "electron": "44.5.1"
+  }
+}

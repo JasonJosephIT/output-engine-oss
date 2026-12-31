@@ -1,0 +1,30 @@
+{
+  "image": [
+    "1",
+    "image"
+  ],
+  "prompt": [
+    "2",
+    "multi_shot.prompt"
+  ],
+  "duration": [
+    "2",
+    "multi_shot.duration"
+  ],
+  "resolution": [
+    "2",
+    "model.resolution"
+  ],
+  "aspect": [
+    "2",
+    "model.aspect_ratio"
+  ],
+  "audio": [
+    "2",
+    "generate_audio"
+  ],
+  "seed": [
+    "2",
+    "seed"
+  ]
+}

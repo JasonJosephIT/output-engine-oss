@@ -1,0 +1,260 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "style reference icon"
+    },
+    "inputs": {
+      "image": "style_icon.png"
+    }
+  },
+  "2": {
+    "class_type": "GeminiImage2Node",
+    "_meta": {
+      "title": "3x3 icon grid (Nano Banana Pro)"
+    },
+    "inputs": {
+      "prompt": "Task: Generate a 3x3 grid containing 9 unique icons.\n\nStyle Source: Input Image (Crucial: maintain this exact perspective, dimensionality (e.g., isometric 3D, flat 2D), texture, lighting, and rendering style).\n\nContext & Content:\nDESCRIPTION\n\nObjective: Create 9 distinct symbols that represent different facets, services, or themes related to the brand/aesthetic description above.\n\nTechnical Requirements & Process:\nStyle Replication: Analyze the input image's rendering style precisely. All output icons must adhere strictly to this aesthetic and perspective of the input image.\n\nUnique Generation: Develop 9 separate icon concepts based on the company focus. No two icons in the grid should be the same.\n\nGrid Layout: Arrange the 9 newly generated icons into a clean grid with 3 rows and 3 columns, evenly spaced, each icon centred in its own cell with clear space around it.",
+      "model": "gemini-3-pro-image-preview",
+      "seed": 7,
+      "aspect_ratio": "1:1",
+      "resolution": "4K",
+      "response_modalities": "IMAGE",
+      "images": [
+        "1",
+        0
+      ],
+      "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests."
+    }
+  },
+  "3": {
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "normalise to 3072 square"
+    },
+    "inputs": {
+      "image": [
+        "2",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "width": 3072,
+      "height": 3072,
+      "crop": "center"
+    }
+  },
+  "4": {
+    "class_type": "ImageCrop",
+    "_meta": {
+      "title": "icon r1c1"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "5": {
+    "class_type": "ImageCrop",
+    "_meta": {
+      "title": "icon r1c2"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 1024,
+      "y": 0
+    }
+  },
+  "6": {
+    "class_type": "ImageCrop",
+    "_meta": {
+      "title": "icon r1c3"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 2048,
+      "y": 0
+    }
+  },
+  "7": {
+    "class_type": "ImageCrop",
+    "_meta": {
+      "title": "icon r2c1"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 0,
+      "y": 1024
+    }
+  },
+  "8": {
+    "class_type": "ImageCrop",
+    "_meta": {
+      "title": "icon r2c2"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 1024,
+      "y": 1024
+    }
+  },
+  "9": {
+    "class_type": "ImageCrop",
+    "_meta": {
+      "title": "icon r2c3"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 2048,
+      "y": 1024
+    }
+  },
+  "10": {
+    "class_type": "ImageCrop",
+    "_meta": {
+      "title": "icon r3c1"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 0,
+      "y": 2048
+    }
+  },
+  "11": {
+    "class_type": "ImageCrop",
+    "_meta": {
+      "title": "icon r3c2"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 1024,
+      "y": 2048
+    }
+  },
+  "12": {
+    "class_type": "ImageCrop",
+    "_meta": {
+      "title": "icon r3c3"
+    },
+    "inputs": {
+      "image": [
+        "3",
+        0
+      ],
+      "width": 1024,
+      "height": 1024,
+      "x": 2048,
+      "y": 2048
+    }
+  },
+  "13": {
+    "class_type": "BatchImagesNode",
+    "_meta": {
+      "title": "9 icons"
+    },
+    "inputs": {
+      "images.image0": [
+        "4",
+        0
+      ],
+      "images.image1": [
+        "5",
+        0
+      ],
+      "images.image2": [
+        "6",
+        0
+      ],
+      "images.image3": [
+        "7",
+        0
+      ],
+      "images.image4": [
+        "8",
+        0
+      ],
+      "images.image5": [
+        "9",
+        0
+      ],
+      "images.image6": [
+        "10",
+        0
+      ],
+      "images.image7": [
+        "11",
+        0
+      ],
+      "images.image8": [
+        "12",
+        0
+      ]
+    }
+  },
+  "14": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "9 icons"
+    },
+    "inputs": {
+      "images": [
+        "13",
+        0
+      ],
+      "filename_prefix": "oe/icon"
+    }
+  },
+  "15": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "grid"
+    },
+    "inputs": {
+      "images": [
+        "2",
+        0
+      ],
+      "filename_prefix": "oe/icon-grid"
+    }
+  }
+}

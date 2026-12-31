@@ -1,0 +1,12 @@
+{
+  "master": "master.mp4",
+  "poster": "poster.jpg",
+  "share_copy": "share-copy.txt",
+  "duration_s": 24.0,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "audio": { "kind": "licensed-music", "title": "TODO" },
+  "concat": ["hook.mp4", "composite.mp4"],
+  "spend": [{ "what": "plate still", "usd": 0.14 }]
+}

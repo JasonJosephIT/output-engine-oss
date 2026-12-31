@@ -1,0 +1,30 @@
+{
+  "video": [
+    "1",
+    "file"
+  ],
+  "start": [
+    "2",
+    "start_time"
+  ],
+  "seconds": [
+    "2",
+    "duration"
+  ],
+  "width": [
+    "4",
+    "target_width"
+  ],
+  "height": [
+    "4",
+    "target_height"
+  ],
+  "resolution": [
+    "6",
+    "resolution"
+  ],
+  "seed": [
+    "6",
+    "seed"
+  ]
+}

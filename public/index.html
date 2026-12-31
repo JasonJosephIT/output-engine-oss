@@ -1,0 +1,650 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="oe-token" content="">
+<title>OutPut</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 24px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  nav button { font: inherit; padding: 6px 14px; margin-right: 4px; border: 1px solid #ccc;
+    border-bottom: none; background: #f4f4f4; cursor: pointer; border-radius: 4px 4px 0 0; }
+  nav button[aria-selected=true] { background: #fff; font-weight: 600; }
+  .panel { border: 1px solid #ccc; padding: 16px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; color: #666; }
+  input, select { font: inherit; padding: 4px; width: 100%; box-sizing: border-box; }
+  input[type=checkbox] { width: auto; }
+  label.tools { font-size: 12px; color: #555; white-space: nowrap; }
+  table.mcp .result { white-space: normal; }
+  td.slot { font-weight: 600; white-space: nowrap; }
+  .result { font-size: 12px; white-space: nowrap; }
+  .ok { color: #0a7a2f; } .bad { color: #b00020; }
+  textarea { font: inherit; padding: 4px; width: 100%; box-sizing: border-box; }
+  button { font: inherit; }
+  #active { font-size: 14px; font-weight: 400; color: #666; }
+  tr.active td { background: #f4f9f4; }
+  td.mono { font-family: ui-monospace, monospace; white-space: nowrap; }
+  .muted { color: #666; }
+  .card { border: 1px solid #ddd; border-radius: 4px; padding: 12px; margin-bottom: 10px; }
+  .card h3 { font-size: 15px; margin: 0 0 4px; }
+  .card p { margin: 4px 0; }
+  .badge { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+    border: 1px solid #ccc; border-radius: 10px; padding: 1px 8px; margin-left: 6px; color: #555; }
+  .badge.review { border-color: #b8860b; color: #8a6400; }
+  .badge.approved { border-color: #0a7a2f; color: #0a7a2f; }
+  .badge.failed { border-color: #b00020; color: #b00020; }
+  .badge.pending { border-color: #555; color: #333; }
+  .judgment { font-size: 13px; color: #333; }
+  .judgment .flag { font-size: 11px; color: #8a6400; border: 1px solid #e0cc99;
+    border-radius: 10px; padding: 1px 7px; margin-left: 4px; white-space: nowrap; }
+  .card pre { white-space: pre-wrap; word-break: break-word; background: #fafafa;
+    border: 1px solid #eee; padding: 10px; max-height: 420px; overflow: auto; margin-top: 8px; }
+  .spin { display: inline-block; width: 10px; height: 10px; border: 2px solid #ccc;
+    border-top-color: #333; border-radius: 50%; animation: spin .7s linear infinite;
+    vertical-align: -1px; margin-right: 4px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  details { margin: 2px 0 2px 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .file { margin-left: 30px; padding: 2px 0; display: flex; gap: 10px; align-items: baseline; }
+  .file .name { flex: 1; }
+</style>
+
+<h1>OutPut <span id="active"></span></h1>
+<nav id="tabs"></nav>
+<div class="panel" id="panel"></div>
+
+<script>
+// the engine fills in its token when it serves this page; every fetch sends it
+const TOKEN = document.querySelector('meta[name="oe-token"]').content;
+const plainFetch = window.fetch;
+window.fetch = (url, opts = {}) => plainFetch(url,
+  { ...opts, headers: { ...opts.headers, authorization: `Bearer ${TOKEN}` } });
+// A plain link cannot send the header, so an asset link fetches and downloads instead.
+// ponytail: always a download, never a tab — a blob URL would render an uploaded HTML or SVG
+// in our origin, next to the token.
+document.addEventListener("click", (e) => {
+  const link = e.target.closest('a[href^="/api/"]');
+  if (!link) return;
+  e.preventDefault();
+  fetch(link.getAttribute("href")).then(async (res) => {
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
+    const name = /filename="([^"]*)"/.exec(res.headers.get("content-disposition") || "");
+    const save = document.createElement("a");
+    save.href = URL.createObjectURL(new Blob([await res.arrayBuffer()],
+      { type: "application/octet-stream" }));
+    save.download = name ? name[1] : "download";
+    save.click();
+    setTimeout(() => URL.revokeObjectURL(save.href), 1000);
+  }).catch((err) => alert(`Could not download: ${err.message}`));
+});
+const TABS = ["Keys", "MCP", "Campaigns", "Assets", "Pipeline"];
+let tab = "Keys";
+let poll = null;
+let gen = 0; // bumped by every render(); an older render must not touch the panel or the timer
+const tabs = document.getElementById("tabs"), panel = document.getElementById("panel");
+const activeBar = document.getElementById("active");
+const esc = (s) => String(s ?? "").replace(/[<&"]/g, (c) => ({ "<": "&lt;", "&": "&amp;", '"': "&quot;" }[c]));
+const activeCampaign = () => localStorage.getItem("activeCampaign") || "";
+const setActive = (id) => { localStorage.setItem("activeCampaign", id); render(); };
+
+async function renderActiveBar() {
+  const id = activeCampaign();
+  if (!id) return void (activeBar.textContent = "— no campaign selected");
+  const res = await fetch(`/api/campaigns/${id}`);
+  if (!res.ok) return void (activeBar.textContent = `— ${id} (missing)`);
+  activeBar.textContent = `— ${id} ${(await res.json()).name}`;
+}
+
+function needCampaign() {
+  const p = document.createElement("p");
+  p.className = "muted";
+  p.textContent = "Select a campaign";
+  panel.append(p);
+}
+
+function renderTabs() {
+  tabs.innerHTML = "";
+  for (const t of TABS) {
+    const b = document.createElement("button");
+    b.textContent = t;
+    b.setAttribute("aria-selected", t === tab);
+    b.onclick = () => { tab = t; render(); };
+    tabs.append(b);
+  }
+}
+
+function render() {
+  clearInterval(poll); // only the Pipeline tab polls, and only while a run is pending
+  const mine = ++gen;
+  renderTabs();
+  renderActiveBar();
+  panel.innerHTML = "";
+  if (tab === "Keys") renderKeys();
+  else if (tab === "MCP") renderMcp(mine);
+  else if (tab === "Campaigns") renderCampaigns();
+  else if (!activeCampaign()) needCampaign();
+  else if (tab === "Assets") renderAssets(mine);
+  else renderPipeline(mine);
+}
+
+async function renderCampaigns() {
+  panel.innerHTML = `<h2 style="font-size:16px;margin:0 0 8px">New campaign</h2>
+    <p><input id="cname" placeholder="Campaign name"></p>
+    <p><textarea id="cbrief" rows="3" placeholder="Brief"></textarea></p>
+    <p><button id="ccreate">Create</button> <span class="result"></span></p>
+    <h2 style="font-size:16px;margin:16px 0 8px">Campaigns</h2>`;
+  const result = panel.querySelector(".result");
+  panel.querySelector("#ccreate").onclick = async () => {
+    const name = panel.querySelector("#cname").value;
+    const res = await fetch("/api/campaigns", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, brief: panel.querySelector("#cbrief").value }),
+    });
+    const out = await res.json();
+    if (!res.ok) { result.className = "result bad"; result.textContent = out.error; return; }
+    setActive(out.id);
+  };
+
+  const rows = await (await fetch("/api/campaigns")).json();
+  const table = document.createElement("table");
+  table.innerHTML = "<tr><th>ID</th><th>Name</th><th>Created</th><th></th></tr>";
+  for (const c of rows) {
+    const tr = document.createElement("tr");
+    if (c.id === activeCampaign()) tr.className = "active";
+    tr.innerHTML = `<td class="mono">${esc(c.id)}</td><td>${esc(c.name)}</td>
+      <td class="mono">${esc(c.created_at)}</td>
+      <td><button>${c.id === activeCampaign() ? "Active" : "Use"}</button></td>`;
+    tr.querySelector("button").onclick = () => setActive(c.id);
+    table.append(tr);
+  }
+  panel.append(table);
+
+  const active = rows.find((c) => c.id === activeCampaign());
+  if (!active) return;
+  const box = document.createElement("div");
+  box.innerHTML = `<h2 style="font-size:16px;margin:16px 0 8px">Brief — ${esc(active.id)}</h2>
+    <p><textarea rows="6"></textarea></p>
+    <p><button>Save brief</button> <span class="result"></span></p>`;
+  const [area] = box.querySelectorAll("textarea");
+  area.value = active.brief;
+  const saved = box.querySelector(".result");
+  box.querySelector("button").onclick = async () => {
+    const res = await fetch(`/api/campaigns/${active.id}`, {
+      method: "PUT", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ brief: area.value }),
+    });
+    saved.className = "result " + (res.ok ? "ok" : "bad");
+    saved.textContent = res.ok ? "saved" : (await res.json()).error;
+  };
+  panel.append(box);
+}
+
+async function renderAssets(mine) {
+  const id = activeCampaign();
+  panel.innerHTML = `<p><input type="file" id="file" style="width:auto">
+    <input type="text" id="folder" placeholder="Folder — Brand/Logos" style="width:200px">
+    <button id="up">Upload</button> <span class="result"></span></p>`;
+  const result = panel.querySelector(".result");
+  panel.querySelector("#up").onclick = async () => {
+    const f = panel.querySelector("#file").files[0];
+    if (!f) { result.className = "result bad"; result.textContent = "pick a file"; return; }
+    result.className = "result";
+    result.textContent = "uploading…";
+    try {
+      const res = await fetch(`/api/campaigns/${id}/assets`, {
+        method: "POST", body: f,
+        // a header may only carry ASCII, so a non-ASCII filename would throw inside fetch
+        headers: { "x-filename": f.name.replace(/[^\x20-\x7E]/g, "_"),
+          "x-folder": panel.querySelector("#folder").value.replace(/[^\x20-\x7E]/g, "_"),
+          "content-type": f.type || "application/octet-stream" },
+      });
+      if (!res.ok) {
+        result.className = "result bad";
+        result.textContent = (await res.json()).error;
+        return;
+      }
+      render();
+    } catch (e) {
+      result.className = "result bad";
+      result.textContent = e.message;
+    }
+  };
+
+  // the stored campaign may be gone: say so instead of throwing on a blank panel
+  const res = await fetch(`/api/campaigns/${id}`);
+  const campaign = res.ok && await res.json();
+  if (mine !== gen) return; // a newer render() owns the panel now
+  if (!campaign) { panel.innerHTML = ""; return needCampaign(); }
+
+  // ponytail: no empty folders — a folder is only the path its files carry
+  const root = { dirs: new Map(), files: [] };
+  for (const a of campaign.assets || []) {
+    let node = root;
+    for (const seg of a.folder ? a.folder.split("/") : []) {
+      if (!node.dirs.has(seg)) node.dirs.set(seg, { dirs: new Map(), files: [] });
+      node = node.dirs.get(seg);
+    }
+    node.files.push(a);
+  }
+
+  const fileRow = (a) => {
+    const row = document.createElement("div");
+    row.className = "file";
+    // only an upload can be extracted: a record is text we wrote ourselves
+    const text = a.text_chars
+      ? `${a.text_chars} <a href="/api/assets/${esc(a.id)}/text">Text</a>`
+      : a.kind === "upload" ? `<button class="extract">Extract</button>` : "—";
+    row.innerHTML = `<span class="mono">${esc(a.id)}</span>
+      <span class="name">${esc(a.kind === "record" ? "v" + a.version : a.filename)}</span>
+      <span class="mono muted">${a.size}</span>
+      <span class="mono">${text}</span>
+      <a href="/api/assets/${esc(a.id)}/content">Download</a>
+      ${a.kind === "upload" ? `<button class="move">Move</button>` : ""}`;
+    const fail = async (res) => {
+      result.className = "result bad";
+      result.textContent = (await res.json()).error;
+    };
+    const extract = row.querySelector(".extract");
+    if (extract) extract.onclick = async () => {
+      extract.disabled = true;
+      extract.innerHTML = `<span class="spin"></span>working…`;
+      const res = await fetch(`/api/assets/${a.id}/extract`, { method: "POST" });
+      if (res.ok) return render();
+      await fail(res);
+      extract.disabled = false;
+      extract.textContent = "Extract";
+    };
+    const move = row.querySelector(".move");
+    if (move) move.onclick = async () => {
+      const folder = prompt("Move to which folder? (blank for the campaign root)", a.folder);
+      if (folder === null) return;
+      const res = await fetch(`/api/assets/${a.id}`, {
+        method: "PUT", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ folder }),
+      });
+      if (res.ok) return render();
+      await fail(res);
+    };
+    return row;
+  };
+
+  const folderNode = (name, node) => {
+    const box = document.createElement("details");
+    box.open = true;
+    box.innerHTML = `<summary>${esc(name)}</summary>`;
+    for (const [child, sub] of node.dirs) box.append(folderNode(child, sub));
+    for (const a of node.files) box.append(fileRow(a));
+    return box;
+  };
+
+  panel.append(folderNode(id, root));
+}
+
+const PENDING = ["QUEUED", "RUNNING"];
+// The orchestrator's flags, and the words the card uses for them. Only a flag above .5 is shown.
+const FLAGS = [["has_blockers", "blockers"], ["fabricated_completion", "asserts completion"],
+  ["unsupported_claim", "unsupported claim"]];
+
+// Revision notes are the human's own words: the orchestrator never writes them. When it has a
+// view on what needs fixing, the Request revision box opens with this sentence to edit or delete.
+const TEMPLATE = {
+  claims: "Remove or substantiate the claims the brief and the uploads do not support: ",
+  missing_inputs: "Fill in the inputs this record is missing, or mark each one TBD with an owner: ",
+  scope_drift: "Keep this record inside its own gate and authority: ",
+  format: "Fix the required sections, statuses, IDs and handoff fields: ",
+  authority: "Reframe the asserted approvals and events as proposals: ",
+};
+
+// what to put in the revision box before the human types, if anything
+function revisionTemplate(run) {
+  try {
+    const j = JSON.parse(run?.judgment || "null");
+    return (j?.recommendation === "revise" && TEMPLATE[j.answers?.revision_focus?.choice]) || "";
+  } catch { return ""; }
+}
+
+// One advisory line under the badge: what the orchestrator suggests, and why to look twice.
+function judgmentLine(run) {
+  let j = null;
+  try { j = JSON.parse(run?.judgment || "null"); } catch {}
+  if (!j) return "";
+  if (j.error) return `<p class="muted">Judgment unavailable: ${esc(j.error)}</p>`;
+  const a = j.answers || {};
+  const focus = j.recommendation === "revise" && a.revision_focus?.choice &&
+    a.revision_focus.choice !== "none" ? ` (${esc(a.revision_focus.choice)})` : "";
+  const suggestion = j.recommendation === "unsure" ? "Unsure"
+    : `Suggested: ${esc(j.recommendation[0].toUpperCase() + j.recommendation.slice(1))}${focus}` +
+      ` · ${(a.next_action?.confidence ?? 0).toFixed(2)}`;
+  const flags = FLAGS.filter(([id]) => (a[id]?.noul ?? 0) > 0.5)
+    .map(([id, word]) => `<span class="flag">${word} ${a[id].noul.toFixed(1)}</span>`).join(" ");
+  return `<p class="judgment">${suggestion} ${flags}</p>`;
+}
+// The routing hint on the three optional cards: advice beside Skip, which stays the human's click.
+const hintLine = (hint) => hint == null ? ""
+  : `<span class="muted">${hint >= 0.5 ? "Likely needed" : "Likely not needed"} · ` +
+    `${esc(Number(hint).toFixed(2))}</span>`;
+
+const BADGE = { QUEUED: "pending", RUNNING: "pending", "READY FOR REVIEW": "review",
+  APPROVED: "approved", FAILED: "failed" };
+
+async function renderPipeline(mine) {
+  const id = activeCampaign();
+  const res = await fetch(`/api/campaigns/${id}/pipeline`);
+  const rows = res.ok && await res.json();
+  if (mine !== gen) return; // a newer render() owns the panel and the timer now
+  if (!rows) return needCampaign();
+  for (const p of rows) {
+    const r = p.latest_run;
+    // a run only has a tool log if a human ticked the box for it
+    let toolLog = [];
+    try { toolLog = JSON.parse(r?.tool_log || "[]"); } catch {}
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `<h3>${esc(p.name)}
+        <span class="badge ${r ? BADGE[r.status] || "" : ""}">${esc(r ? r.status : "not started")}</span></h3>
+      <p class="muted">${esc(p.roles)} · gate ${esc(p.gate)}${p.optional ? " · optional" : ""}
+        · ${esc(p.output_file)}
+        · ${p.approved_version ? `approved v${p.approved_version}` : "no approved version"}</p>
+      ${judgmentLine(r)}
+      ${r && r.error ? `<p class="bad">${esc(r.error)}</p>` : ""}
+      <p><button>Run</button> ${p.optional ? "<button>Skip</button>" : ""} ${hintLine(p.hint)}
+        <button>View</button>
+        <button>Approve</button>
+        <button>Request revision</button>
+        <button class="judgebtn">Re-judge</button>
+        ${toolLog.length ? `<button class="toolbtn">Tools (${toolLog.length})</button>` : ""}
+        ${p.tools_available ? `<label class="tools"><input type="checkbox"> Use MCP tools</label>` : ""}
+        <span class="result"></span></p>`;
+    const [run, ...rest] = card.querySelectorAll("button");
+    const skip = p.optional ? rest.shift() : null;
+    const [view, approve, revise] = rest;
+    const result = card.querySelector(".result");
+    const act = async (button, url, body) => {
+      const label = button.innerHTML;
+      const buttons = [...card.querySelectorAll("button")];
+      const was = buttons.map((b) => b.disabled); // a failure must leave the card as it was
+      for (const b of buttons) b.disabled = true;
+      button.innerHTML = `<span class="spin"></span>working…`;
+      try {
+        const res = await fetch(url, {
+          method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}),
+        });
+        const reply = await res.json();
+        if (!res.ok || reply.error) { // some advisory routes answer 200 with an error to show
+          result.className = "result bad";
+          result.textContent = reply.error;
+          return;
+        }
+        render(); // refetch the pipeline after every action
+      } catch (e) {
+        result.className = "result bad";
+        result.textContent = e.message;
+      } finally {
+        buttons.forEach((b, i) => { b.disabled = was[i]; });
+        button.innerHTML = label;
+      }
+    };
+
+    const useTools = card.querySelector(".tools input");
+    if (useTools) useTools.parentElement.title =
+      "let this run call the tools of the enabled MCP servers, for this run only";
+
+    run.disabled = !p.can_run;
+    run.title = p.can_run ? ""
+      : r && PENDING.includes(r.status) ? "this process is already queued or running"
+        : "the previous process has no approved record yet";
+    run.onclick = () => act(run, `/api/campaigns/${id}/run/${p.process_id}`,
+      useTools?.checked ? { tools: true } : {});
+
+    const toolbtn = card.querySelector(".toolbtn");
+    if (toolbtn) toolbtn.onclick = () => {
+      const open = card.querySelector("pre.toollog");
+      if (open) return open.remove();
+      const pre = document.createElement("pre");
+      pre.className = "toollog";
+      pre.textContent = toolLog.map((c) =>
+        `${c.at}  ${c.server}__${c.tool}${c.isError ? "  (error)" : ""}\n` +
+        `input:  ${JSON.stringify(c.input)}\noutput: ${c.output}`).join("\n\n");
+      card.append(pre);
+    };
+
+    if (skip) {
+      skip.disabled = !(p.can_run && p.approved_version === null);
+      skip.title = "record that this campaign does not need this process";
+      skip.onclick = () => {
+        const notes = prompt("Why is this process being skipped? (optional)");
+        if (notes === null) return;
+        act(skip, `/api/campaigns/${id}/run/${p.process_id}/skip`, { notes });
+      };
+    }
+
+    view.disabled = !(r && r.output_asset_id);
+    view.onclick = async () => {
+      const open = card.querySelector("pre.record");
+      if (open) return open.remove();
+      const pre = document.createElement("pre");
+      pre.className = "record";
+      pre.textContent = await (await fetch(`/api/assets/${r.output_asset_id}/content`)).text();
+      card.append(pre);
+    };
+
+    const reviewable = !!r && r.status === "READY FOR REVIEW";
+    approve.disabled = !reviewable;
+    approve.onclick = () => act(approve, `/api/runs/${r.id}/approve`);
+    revise.disabled = !reviewable;
+    revise.onclick = () => {
+      const notes = prompt("What should change in the next version?", revisionTemplate(r));
+      if (notes === null) return;
+      act(revise, `/api/runs/${r.id}/revise`, { notes });
+    };
+
+    // the judgment is advisory: asking again changes nothing but the suggestion on the card
+    const judgebtn = card.querySelector(".judgebtn");
+    judgebtn.disabled = !reviewable;
+    judgebtn.title = "ask the orchestrator to judge this record again (needs an orchestrator key)";
+    judgebtn.onclick = () => act(judgebtn, `/api/runs/${r.id}/judge`);
+
+    panel.append(card);
+  }
+  // a run happens in the worker, so follow it until nothing is queued or running any more
+  if (rows.some((p) => p.latest_run && PENDING.includes(p.latest_run.status)))
+    poll = setInterval(render, 2000);
+}
+
+async function renderMcp(mine) {
+  const rows = await (await fetch("/api/mcp")).json();
+  if (mine !== gen) return; // a newer render() owns the panel now
+  const table = document.createElement("table");
+  table.className = "mcp";
+  const head = `<tr><th>Name</th><th>Command</th><th>Args (JSON)</th><th>URL</th>
+    <th>Env / headers (JSON)</th><th>Process</th><th>Enabled</th><th></th></tr>`;
+  table.innerHTML = head;
+
+  // one row of inputs, used for both an existing server and the add form.
+  // A server has a command (stdio) or a url (HTTP), and may be bound to one tool process.
+  const fields = (r) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><input class="name"></td><td><input class="command"></td>
+      <td><input class="args" placeholder='["run","server.py"]'></td>
+      <td><input class="url" placeholder="http://127.0.0.1:7777/mcp"></td>
+      <td><input class="env" placeholder='{"TOKEN_PATH":"/tmp/t"}'></td>
+      <td><select class="process_id"><option value="">any</option>
+        <option value="generative">generative</option><option value="post">post</option></select></td>
+      <td><input type="checkbox" class="enabled"></td><td></td>`;
+    const get = (sel) => tr.querySelector(sel);
+    get(".name").value = r.name || "";
+    get(".command").value = r.command || "";
+    get(".args").value = JSON.stringify(r.args || []);
+    get(".url").value = r.url || "";
+    get(".env").value = JSON.stringify(r.env || {});
+    get(".process_id").value = r.process_id || "";
+    get(".enabled").checked = r.enabled !== false;
+    // a typo in the JSON boxes is the human's, not the server's: say so before sending anything
+    const body = () => {
+      try {
+        return { name: get(".name").value, command: get(".command").value,
+          args: JSON.parse(get(".args").value || "[]"), url: get(".url").value,
+          env: JSON.parse(get(".env").value || "{}"), process_id: get(".process_id").value,
+          enabled: get(".enabled").checked };
+      } catch (e) { return { error: `args and env must be JSON: ${e.message}` }; }
+    };
+    return { tr, get, body };
+  };
+
+  for (const r of rows) {
+    const { tr, body } = fields(r);
+    tr.lastElementChild.innerHTML =
+      `<button>Save</button> <button>Test</button> <button>Delete</button> <span class="result"></span>`;
+    const [save, test, del] = tr.querySelectorAll("button");
+    const result = tr.querySelector(".result");
+    const fail = (msg) => { result.className = "result bad"; result.textContent = msg; };
+
+    save.onclick = async () => {
+      const patch = body();
+      if (patch.error) return fail(patch.error);
+      const res = await fetch(`/api/mcp/${r.id}`, {
+        method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(patch),
+      });
+      if (!res.ok) return fail((await res.json()).error);
+      result.className = "result ok";
+      result.textContent = "saved";
+    };
+
+    test.onclick = async () => {
+      result.className = "result";
+      result.textContent = "testing…";
+      const out = await (await fetch(`/api/mcp/${r.id}/tools`, { method: "POST" })).json();
+      if (!out.ok) return fail(out.error);
+      result.className = "result ok";
+      result.textContent = out.tools.length
+        ? `${out.tools.length} tools: ${out.tools.map((x) => x.name).join(", ")}`
+        : "connected, no tools";
+      result.title = out.tools.map((x) => `${x.name} — ${x.description}`).join("\n");
+    };
+
+    del.onclick = async () => {
+      if (!confirm(`Remove the MCP server ${r.name}?`)) return;
+      const res = await fetch(`/api/mcp/${r.id}`, { method: "DELETE" });
+      if (!res.ok) return fail((await res.json()).error);
+      render();
+    };
+    table.append(tr);
+  }
+  panel.append(table);
+
+  const add = document.createElement("div");
+  add.innerHTML = `<h2 style="font-size:16px;margin:16px 0 8px">Add a server</h2>`;
+  const addTable = document.createElement("table");
+  addTable.className = "mcp";
+  addTable.innerHTML = head;
+  const { tr, get, body } = fields({ enabled: true });
+  tr.lastElementChild.innerHTML = `<button>Add</button> <span class="result"></span>`;
+  const result = tr.querySelector(".result");
+  tr.querySelector("button").onclick = async () => {
+    const patch = body();
+    if (patch.error) {
+      result.className = "result bad";
+      result.textContent = patch.error;
+      return;
+    }
+    const res = await fetch("/api/mcp", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(patch),
+    });
+    if (!res.ok) {
+      result.className = "result bad";
+      result.textContent = (await res.json()).error;
+      return;
+    }
+    render();
+  };
+  addTable.append(tr);
+  add.append(addTable);
+
+  const preset = document.createElement("p");
+  preset.innerHTML = `<button>Add DaVinci Resolve</button> <button>Add NodeTool</button>
+    <button>Add OpenChatCut</button> <button>Add Open Design</button>`;
+  // a preset only fills the add row; the human still presses Add
+  const buttons = preset.querySelectorAll("button");
+  [["resolve"], ["nodetool"], ["openchatcut"], ["opendesign", "open-design"]]
+    .forEach(([key, name = key], i) => buttons[i].onclick = async () => {
+    const p = (await (await fetch("/api/mcp/presets")).json())[key];
+    get(".name").value = name;
+    get(".command").value = p.command || "";
+    get(".args").value = JSON.stringify(p.args || []);
+    get(".url").value = p.url || "";
+    get(".env").value = JSON.stringify(p.env || {});
+    get(".process_id").value = p.process_id || "";
+    get(".enabled").checked = true;
+  });
+  add.append(preset);
+  panel.append(add);
+
+  const note = document.createElement("p");
+  note.className = "muted";
+  note.textContent = "A stdio server is started only when you press Test or a run uses tools; a URL " +
+    "server is connected over HTTP with the env values sent as headers. Nothing goes through a shell.";
+  panel.append(note);
+}
+
+async function renderKeys() {
+  const rows = await (await fetch("/api/keys")).json();
+  const table = document.createElement("table");
+  table.innerHTML = `<tr><th>Slot</th><th>Provider</th><th>API key</th><th>Model</th>
+    <th>Base URL</th><th></th></tr>`;
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="slot">${r.slot}</td>
+      <td><select>${r.slot === "detection" ? '<option value="hive">hive</option>'
+        : '<option value="anthropic">anthropic</option><option value="openai">openai</option>'}${
+        r.slot === "orchestrator" ? '<option value="typesafe">typesafe</option>' : ""}</select></td>
+      <td><input type="password" autocomplete="off"></td>
+      <td><input type="text"></td>
+      <td><input type="text" placeholder="${r.slot === "detection" ? "https://api.thehive.ai"
+        : "https://api.openai.com/v1"}"></td>
+      <td><button>Save</button> <button>Test</button> <span class="result"></span></td>`;
+    const [provider, key, model, baseUrl] = tr.querySelectorAll("select, input");
+    const [save, test] = tr.querySelectorAll("button");
+    const result = tr.querySelector(".result");
+    provider.value = r.provider;
+    key.placeholder = r.has_key ? `saved …${r.key_hint}` : "not set";
+    model.value = r.model;
+    baseUrl.value = r.base_url;
+
+    save.onclick = async () => {
+      const patch = { provider: provider.value, model: model.value, base_url: baseUrl.value };
+      if (key.value !== "") patch.api_key = key.value; // blank leaves the stored key alone
+      const res = await fetch(`/api/keys/${r.slot}`, {
+        method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(patch),
+      });
+      const out = await res.json();
+      result.className = "result " + (res.ok ? "ok" : "bad");
+      result.textContent = res.ok ? "saved" : out.error;
+      if (res.ok) { key.value = ""; key.placeholder = out.has_key ? `saved …${out.key_hint}` : "not set"; }
+    };
+
+    test.onclick = async () => {
+      result.className = "result";
+      result.textContent = "testing…";
+      const out = await (await fetch(`/api/keys/${r.slot}/test`, { method: "POST" })).json();
+      result.className = "result " + (out.ok ? "ok" : "bad");
+      // a process slot says which slot answered; orchestrator and detection return their reply
+      result.textContent = out.ok
+        ? (out.resolved_slot ? `ok (using ${out.resolved_slot})` : `ok: ${out.reply}`) : out.error;
+    };
+    table.append(tr);
+  }
+  panel.append(table);
+  const note = document.createElement("p");
+  note.textContent = "A process uses its own slot when that slot has a key, otherwise default. " +
+    "Leave the key field blank to keep the stored key. The orchestrator slot is the judgment " +
+    "model (provider typesafe) that suggests approve, revise or hold on a finished record: it " +
+    "has no default fallback, so it only runs once you give it a key. The detection slot " +
+    "(provider hive) scores each image, video and audio upload for AI generation and deepfakes " +
+    "before a review run, once per file, and has no fallback either; Test shows the ai_generated " +
+    "score of Hive's demo image.";
+  note.style.color = "#666";
+  panel.append(note);
+}
+
+render();
+</script>

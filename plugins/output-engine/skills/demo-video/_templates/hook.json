@@ -1,0 +1,8 @@
+{
+  "kind": "talking-head",
+  "line": "TODO the exact hook line, same as concept.hook.line",
+  "duration_s": 3.2,
+  "source": { "kind": "recorded", "who": "TODO", "model": "TODO", "cost_usd": 0, "consent": "" },
+  "likeness_consent": "not-applicable",
+  "audio": { "dialogue": false, "notes": "silent; music added in 05" }
+}

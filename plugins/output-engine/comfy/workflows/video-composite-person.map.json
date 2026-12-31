@@ -1,0 +1,24 @@
+{
+  "video": [
+    "1",
+    "file"
+  ],
+  "plate": [
+    "2",
+    "file"
+  ],
+  "target": [
+    "10",
+    "text"
+  ],
+  "frames": [
+    [
+      "5",
+      "length"
+    ],
+    [
+      "7",
+      "length"
+    ]
+  ]
+}

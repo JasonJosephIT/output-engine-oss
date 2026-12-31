@@ -1,0 +1,71 @@
+{
+  "1": {
+    "class_type": "RecraftColorRGB",
+    "_meta": {
+      "title": "brand colour 1 (#336699)"
+    },
+    "inputs": {
+      "r": 51,
+      "g": 102,
+      "b": 153
+    }
+  },
+  "2": {
+    "class_type": "RecraftColorRGB",
+    "_meta": {
+      "title": "brand colour 2 (#DDDDDD)"
+    },
+    "inputs": {
+      "r": 221,
+      "g": 221,
+      "b": 221,
+      "recraft_color": [
+        "1",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "RecraftControls",
+    "_meta": {
+      "title": "palette"
+    },
+    "inputs": {
+      "colors": [
+        "2",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "RecraftV4TextToVectorNode",
+    "_meta": {
+      "title": "Recraft V4.1 vector"
+    },
+    "inputs": {
+      "prompt": "PROMPT",
+      "negative_prompt": "",
+      "model": "recraftv4_1_vector",
+      "model.size": "1024x1024",
+      "n": 1,
+      "seed": 7,
+      "recraft_controls": [
+        "3",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "SaveSVGNode",
+    "_meta": {
+      "title": "output"
+    },
+    "inputs": {
+      "svg": [
+        "4",
+        0
+      ],
+      "filename_prefix": "oe/icon-svg"
+    }
+  }
+}

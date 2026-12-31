@@ -1,0 +1,14 @@
+{
+  "name": "output-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI creative automation and ad production engine: agent-run jobs, human review, spend gates, MCP server",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/JasonJosephIT/output-engine-oss.git" },
+  "engines": { "node": ">=22.13" },
+  "type": "module",
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning server.js",
+    "test": "node --no-warnings=ExperimentalWarning --import ./test/on-windows.js --test \"test/*.test.js\""
+  }
+}

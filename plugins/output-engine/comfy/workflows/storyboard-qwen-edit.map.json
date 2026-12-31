@@ -1,0 +1,22 @@
+{
+  "image": [
+    "1",
+    "image"
+  ],
+  "ref_a": [
+    "2",
+    "image"
+  ],
+  "ref_b": [
+    "3",
+    "image"
+  ],
+  "prompt": [
+    "11",
+    "prompt"
+  ],
+  "seed": [
+    "16",
+    "seed"
+  ]
+}

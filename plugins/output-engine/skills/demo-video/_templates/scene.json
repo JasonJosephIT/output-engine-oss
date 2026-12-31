@@ -1,0 +1,9 @@
+{
+  "plate": "plate.png",
+  "width": 1080,
+  "height": 1920,
+  "source": { "kind": "generated", "prompt": "TODO the prompt actually sent", "model": "TODO", "cost_usd": 0.14, "licence": "TODO" },
+  "screen_quad": [[300, 520], [760, 520], [760, 800], [300, 800]],
+  "camera": { "move": "push", "start_scale": 1.0, "end_scale": 1.03, "start_offset": [0, 0], "end_offset": [0, 0] },
+  "screen_segment": { "start": 3.2, "end": 24.0 }
+}
